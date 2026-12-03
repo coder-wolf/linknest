@@ -125,16 +125,16 @@ export const THEME_PRESETS: Record<
 > = {
   minimal: {
     label: "Paper",
-    description: "Warm stock, ink type and a whisper of grain.",
+    description: "Clean white stock, ink type and a whisper of grain.",
     theme: {
       preset: "minimal",
-      background: "#f7f3ea",
-      textColor: "#17150f",
-      mutedColor: "#6e675a",
+      background: "#fcfcfb",
+      textColor: "#17181a",
+      mutedColor: "#6b7076",
       accentColor: "#b4442f",
-      buttonColor: "#17150f",
-      buttonTextColor: "#fbf7ee",
-      cardColor: "#fffdf7",
+      buttonColor: "#17181a",
+      buttonTextColor: "#ffffff",
+      cardColor: "#ffffff",
       buttonStyle: "solid",
       buttonShape: "rounded",
       shadow: "soft",

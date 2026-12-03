@@ -107,15 +107,15 @@ export default function HomePage() {
         <div aria-hidden className="grid-lines mask-fade-b pointer-events-none absolute inset-0 opacity-60" />
         <div
           aria-hidden
-          className="pointer-events-none absolute -left-40 -top-48 size-[560px] rounded-full bg-[#ffd9c7] opacity-60 blur-3xl dark:opacity-15"
+          className="pointer-events-none absolute -left-40 -top-48 size-[560px] rounded-full bg-[#ffd9c7] opacity-40 blur-3xl dark:opacity-15"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-32 top-24 size-[500px] rounded-full bg-[#e6d5ff] opacity-60 blur-3xl dark:opacity-15"
+          className="pointer-events-none absolute -right-32 top-24 size-[500px] rounded-full bg-[#e6d5ff] opacity-40 blur-3xl dark:opacity-15"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute bottom-0 left-1/3 size-[440px] rounded-full bg-[#c9f5e7] opacity-50 blur-3xl dark:opacity-10"
+          className="pointer-events-none absolute bottom-0 left-1/3 size-[440px] rounded-full bg-[#c9f5e7] opacity-30 blur-3xl dark:opacity-10"
         />
 
         <div className="container-page relative grid items-center gap-14 pb-20 pt-12 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:pb-28 lg:pt-20">

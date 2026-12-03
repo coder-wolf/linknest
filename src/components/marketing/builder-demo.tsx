@@ -101,7 +101,7 @@ export function BuilderDemo() {
   return (
     <div className="relative rounded-[30px] border border-white/12 bg-white/[0.06] p-3 shadow-[0_40px_90px_-40px_rgba(0,0,0,0.8)] backdrop-blur-sm sm:p-4">
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_262px] sm:items-center">
-        <div className="rounded-2xl border border-black/5 bg-[#fbfaf6] p-3.5 text-foreground shadow-xl sm:p-4">
+        <div className="rounded-2xl border border-border/70 bg-surface p-3.5 text-foreground shadow-xl sm:p-4">
           <div className="flex items-center justify-between gap-2">
             <div>
               <p className="text-xs font-semibold">Page layout</p>
