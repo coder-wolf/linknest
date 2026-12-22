@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 const sections = [
   {
     title: "Your account",
-    body: "You must provide a valid email address and keep your credentials secure. You are responsible for activity under your account. One person or organisation per account unless a Business plan says otherwise.",
+    body: "You must provide a valid email address and keep your credentials secure. You are responsible for activity under your account. One person or organisation per account.",
   },
   {
     title: "Your content",
@@ -21,7 +21,7 @@ const sections = [
   },
   {
     title: "Plans and billing",
-    body: "The free plan is free. Paid plans are billed monthly in advance and renew automatically until cancelled. Payments are processed by Lemon Squeezy, our merchant of record. Prices, taxes and currency are shown at checkout before you pay, and you can cancel any time from the customer portal.",
+    body: "The free plan is free. Paid plans are billed monthly in advance and renew automatically until cancelled. Payments are processed by Polar, our merchant of record. Prices, taxes and currency are shown at checkout before you pay, and you can cancel any time from the customer portal.",
   },
   {
     title: "Availability",

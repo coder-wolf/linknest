@@ -10,7 +10,6 @@ datasource db {
 enum Plan {
   FREE
   PRO
-  BUSINESS
 }
 
 enum SubscriptionStatus {
@@ -170,16 +169,15 @@ model Subscription {
   userId                       String             @unique
   plan                         Plan               @default(FREE)
   status                       SubscriptionStatus @default(ACTIVE)
-  currentPeriodEnd             DateTime?
-  lemonSqueezyCustomerId       String?
-  lemonSqueezySubscriptionId   String?
-  lemonSqueezyVariantId        String?
-  lemonSqueezyUpdatedAt        DateTime?
-  customerPortalUrl            String?
-  createdAt                    DateTime           @default(now())
-  updatedAt                    DateTime           @updatedAt
+  currentPeriodEnd       DateTime?
+  polarCustomerId        String?
+  polarSubscriptionId    String?
+  polarProductId         String?
+  polarUpdatedAt         DateTime?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([lemonSqueezySubscriptionId])
+  @@index([polarSubscriptionId])
 }

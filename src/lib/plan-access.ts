@@ -23,7 +23,7 @@ export const FREE_WIDGET_LIMIT = 6;
 export const PAID_WIDGET_LIMIT = 24;
 
 export function isPaidPlan(plan: PlanKey | string | null | undefined) {
-  return plan === "PRO" || plan === "BUSINESS";
+  return plan === "PRO";
 }
 
 export function canUseThemePreset(plan: PlanKey | string | null | undefined, preset: ThemePresetKey) {

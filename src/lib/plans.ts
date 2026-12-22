@@ -1,4 +1,4 @@
-export type PlanKey = "FREE" | "PRO" | "BUSINESS";
+export type PlanKey = "FREE" | "PRO";
 
 export type Plan = {
   key: PlanKey;
@@ -29,7 +29,7 @@ export const PLANS: Plan[] = [
   {
     key: "PRO",
     name: "Pro",
-    price: "$4",
+    price: "$2",
     cadence: "per month",
     description: "For creators and professionals.",
     recommended: true,
@@ -43,21 +43,6 @@ export const PLANS: Plan[] = [
       "Link thumbnails & icons",
       "Advanced analytics (30/90 days, devices, sources)",
       "Scheduled links (coming soon)",
-    ],
-  },
-  {
-    key: "BUSINESS",
-    name: "Business",
-    price: "$8",
-    cadence: "per month",
-    description: "For businesses and power users.",
-    features: [
-      "Everything in Pro",
-      "Custom domains (coming soon)",
-      "Multiple profiles (coming soon)",
-      "Lead capture (coming soon)",
-      "Email integrations (coming soon)",
-      "Team collaboration (coming soon)",
     ],
   },
 ];

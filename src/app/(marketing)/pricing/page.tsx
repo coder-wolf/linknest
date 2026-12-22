@@ -48,7 +48,7 @@ export default function PricingPage() {
         </p>
       </div>
 
-      <div className="mx-auto mt-12 grid max-w-5xl gap-4 lg:grid-cols-3">
+      <div className="mx-auto mt-12 grid max-w-3xl gap-4 md:grid-cols-2">
         {PLANS.map((plan) => (
           <Card
             key={plan.key}
@@ -94,7 +94,7 @@ export default function PricingPage() {
       </div>
 
       <p className="mt-6 text-center text-xs text-muted">
-        Paid plans are billed monthly through Lemon Squeezy. Cancel any time.
+        Paid plans are billed monthly through Polar. Cancel any time.
       </p>
 
       <section className="mx-auto mt-20 max-w-3xl">

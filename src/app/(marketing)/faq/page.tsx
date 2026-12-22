@@ -25,7 +25,7 @@ const faqs = [
   {
     question: "Can I use my own domain?",
     answer:
-      "Custom domains are a Business plan feature and are not available in the first release. Your LinkNest URL works everywhere in the meantime.",
+      "Custom domains are not available in the first release. Your LinkNest URL works everywhere in the meantime.",
   },
   {
     question: "Can I hide my page while I work on it?",

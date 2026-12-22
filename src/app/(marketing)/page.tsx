@@ -95,7 +95,7 @@ const faqs = [
   {
     question: "Can I use my own domain?",
     answer:
-      "Custom domains are planned for the Business plan but are not part of the first release. Your LinkNest URL works everywhere in the meantime.",
+      "Custom domains are planned for a future release and are not part of the first release. Your LinkNest URL works everywhere in the meantime.",
   },
 ];
 
@@ -761,7 +761,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-8 grid gap-3 md:grid-cols-3">
+          <div className="mt-8 grid gap-3 md:grid-cols-2">
             {PLANS.map((plan) => {
               const dark = plan.recommended;
               return (
@@ -832,7 +832,7 @@ export default function HomePage() {
             })}
           </div>
           <p className="mt-4 text-xs text-muted">
-            Start free today. Paid plans are billed monthly through Lemon Squeezy.
+            Start free today. Paid plans are billed monthly through Polar.
           </p>
         </div>
       </section>

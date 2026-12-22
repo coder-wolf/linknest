@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Alert, Card } from "@/components/ui/card";
-import { isCheckoutConfigured } from "@/lib/lemonsqueezy";
+import { appUrl, createCustomerPortalUrl, isCheckoutConfigured } from "@/lib/polar";
 import type { PlanKey } from "@/lib/plans";
 import { requireProfile } from "@/lib/session";
 import { BillingPlans } from "./billing-plans";
@@ -22,6 +22,13 @@ export default async function BillingPage({
     ? dateFormat.format(subscription.currentPeriodEnd)
     : null;
 
+  const portalUrl = subscription?.polarCustomerId
+    ? await createCustomerPortalUrl(
+        subscription.polarCustomerId,
+        `${appUrl()}/dashboard/billing`,
+      )
+    : null;
+
   return (
     <div className="space-y-6">
       <div>
@@ -33,7 +40,7 @@ export default async function BillingPage({
 
       {checkout === "success" ? (
         <Alert tone="success">
-          Payment received. Your plan updates as soon as Lemon Squeezy confirms the
+          Payment received. Your plan updates as soon as Polar confirms the
           subscription — usually within a few seconds.
         </Alert>
       ) : null}
@@ -42,7 +49,7 @@ export default async function BillingPage({
         currentPlan={current}
         status={subscription?.status ?? null}
         periodEnd={periodEnd}
-        portalUrl={subscription?.customerPortalUrl ?? null}
+        portalUrl={portalUrl}
         configured={isCheckoutConfigured()}
       />
 

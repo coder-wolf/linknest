@@ -8,7 +8,7 @@ A link-in-bio SaaS: one customizable public page for every link you share.
 
 Built from the product requirements in [`PRD.md`](./PRD.md). This repository currently covers
 Phases 1–5 of the MVP roadmap: authentication and onboarding, link and social management,
-public profiles with themes, first-party analytics, and Lemon Squeezy subscriptions.
+public profiles with themes, first-party analytics, and Polar subscriptions.
 
 ## Screenshots
 
@@ -88,8 +88,8 @@ Demo login: `demo@linknest.com` / `password123` → public page at `/mima`.
 **Public:** `/:username`, tracked link redirects at `/l/:linkId`, tracking endpoint
 `POST /api/track`
 
-**Webhooks:** `POST /api/webhooks/lemonsqueezy` for subscription lifecycle events (HMAC-SHA256
-signature verified against `LEMONSQUEEZY_WEBHOOK_SECRET`)
+**Webhooks:** `POST /api/webhooks/polar` for subscription lifecycle events (Standard Webhooks
+HMAC-SHA256 signature verified against `POLAR_WEBHOOK_SECRET`)
 
 ## What works
 
@@ -112,9 +112,9 @@ signature verified against `LEMONSQUEEZY_WEBHOOK_SECRET`)
 - Public pages with SEO/Open Graph metadata, responsive layout, branding on the free plan
 - First-party analytics: views, estimated uniques, clicks, CTR, top links, devices, referrers,
   7/30/90-day ranges
-- Lemon Squeezy subscriptions: hosted checkout, signed webhooks that sync plan/status/period end,
+- Polar subscriptions: hosted checkout, signed webhooks that sync plan/status/period end,
   a customer portal link, and in-app plan cancellation with end-of-period access
-- Password changes and resets revoke older sessions; account deletion cancels the Lemon Squeezy
+- Password changes and resets revoke older sessions; account deletion cancels the Polar
   subscription and removes the uploaded avatar
 - Plan-aware gating: Free gets Paper, Noir, Cobalt, Ember, Bloom, Sage and Riso, 10 links,
   6 widgets, 7-day analytics, no link thumbnails or custom background images; Pro unlocks all
@@ -126,10 +126,8 @@ signature verified against `LEMONSQUEEZY_WEBHOOK_SECRET`)
 
 ## Known gaps / next milestones
 
-- **Billing lifecycle**: subscription and cancellation emails rely on Lemon Squeezy's own customer
+- **Billing lifecycle**: subscription and cancellation emails rely on Polar's own customer
   emails; there is no in-app invoice history yet.
-- **Proration**: switching between Pro and Business happens in the Lemon Squeezy customer portal so
-  the provider calculates proration.
 - **Email delivery**: transactional email uses Resend. Set `RESEND_API_KEY` and verify the
   `linknest.online` sending domain in Resend. Without a key, development logs the email instead
   and production cannot deliver verification or reset messages.
@@ -190,12 +188,12 @@ src/
 - Set `RESEND_API_KEY` and `EMAIL_FROM` (for example `LinkNest <hello@linknest.online>`) for
   verification and password-reset email. Verify the sending domain in Resend first.
 - Connect a Vercel Blob store so `BLOB_READ_WRITE_TOKEN` is available for profile photo uploads.
-- Set `LEMONSQUEEZY_API_KEY`, `LEMONSQUEEZY_STORE_ID`, `LEMONSQUEEZY_VARIANT_PRO`,
-  `LEMONSQUEEZY_VARIANT_BUSINESS` and `LEMONSQUEEZY_WEBHOOK_SECRET` to enable billing.
-- Add a Lemon Squeezy webhook for `subscription_created`, `subscription_updated`,
-  `subscription_cancelled`, `subscription_resumed`, `subscription_expired`,
-  `subscription_paused` and `subscription_unpaused`, pointing at
-  `https://your-domain/api/webhooks/lemonsqueezy`.
+- Set `POLAR_ACCESS_TOKEN`, `POLAR_PRODUCT_PRO` and `POLAR_WEBHOOK_SECRET` to enable
+  billing. Set `POLAR_API_BASE` to `https://sandbox-api.polar.sh` to use Polar's sandbox.
+- Add a Polar webhook endpoint at `https://your-domain/api/webhooks/polar` for
+  `subscription.created`, `subscription.updated`, `subscription.canceled`,
+  `subscription.uncanceled`, `subscription.revoked`, `subscription.paused` and
+  `subscription.resumed` events (or all `subscription.*` events).
 - Run `prisma migrate deploy` on release, then `pnpm build`.
 - Public profiles can be cached at the CDN later; analytics writes are already decoupled through
   the tracking endpoint.

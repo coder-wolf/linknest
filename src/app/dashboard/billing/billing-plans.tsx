@@ -60,7 +60,7 @@ export function BillingPlans({
                   : "Cancellation scheduled."
                 : periodEnd
                   ? `Renews ${periodEnd}.`
-                  : "Billing details are managed by Lemon Squeezy."}
+                  : "Billing details are managed by Polar."}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -97,7 +97,7 @@ export function BillingPlans({
         </Card>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2">
         {PLANS.map((plan) => {
           const isCurrent = currentPlan === plan.key;
 
@@ -191,8 +191,8 @@ export function BillingPlans({
 
       <p className="text-center text-[11px] text-muted">
         {configured
-          ? "Secure checkout and subscription billing by Lemon Squeezy. Cancel any time."
-          : "Payments aren't configured yet. Add your Lemon Squeezy credentials to enable checkout."}
+          ? "Secure checkout and subscription billing by Polar. Cancel any time."
+          : "Payments aren't configured yet. Add your Polar credentials to enable checkout."}
       </p>
     </div>
   );

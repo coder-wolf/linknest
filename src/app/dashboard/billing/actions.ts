@@ -8,7 +8,7 @@ import {
   cancelSubscription,
   createCheckout,
   isCheckoutConfigured,
-} from "@/lib/lemonsqueezy";
+} from "@/lib/polar";
 import { prisma } from "@/lib/prisma";
 import { requireProfile } from "@/lib/session";
 
@@ -22,7 +22,7 @@ export type CancelPlanState = {
 };
 
 const checkoutSchema = z.object({
-  plan: z.enum(["PRO", "BUSINESS"]),
+  plan: z.enum(["PRO"]),
 });
 
 export async function checkoutAction(
@@ -44,7 +44,7 @@ export async function checkoutAction(
   if (!isCheckoutConfigured()) {
     return {
       error:
-        "Payments aren't configured yet. Add your Lemon Squeezy API key, store ID and variant IDs first.",
+        "Payments aren't configured yet. Add your Polar access token and product IDs first.",
     };
   }
 
@@ -57,7 +57,7 @@ export async function checkoutAction(
       redirectUrl: `${appUrl()}/dashboard/billing?checkout=success`,
     });
   } catch (error) {
-    console.error("Could not start Lemon Squeezy checkout", error);
+    console.error("Could not start Polar checkout", error);
     return { error: "We couldn't start checkout. Please try again in a moment." };
   }
 
@@ -82,11 +82,9 @@ export async function cancelPlanAction(): Promise<CancelPlanState> {
     return { error: "Your plan is already scheduled to cancel." };
   }
 
-  if (subscription.lemonSqueezySubscriptionId) {
+  if (subscription.polarSubscriptionId) {
     try {
-      const { endsAt } = await cancelSubscription(
-        subscription.lemonSqueezySubscriptionId,
-      );
+      const { endsAt } = await cancelSubscription(subscription.polarSubscriptionId);
       await prisma.subscription.update({
         where: { userId: user.id },
         data: {
@@ -115,7 +113,6 @@ export async function cancelPlanAction(): Promise<CancelPlanState> {
       plan: "FREE",
       status: "ACTIVE",
       currentPeriodEnd: null,
-      customerPortalUrl: null,
     },
   });
 

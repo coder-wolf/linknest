@@ -8,7 +8,7 @@ import { z } from "zod";
 import { signOut } from "@/lib/auth";
 import { sendVerificationEmail } from "@/lib/email";
 import { issueEmailVerificationToken } from "@/lib/email-verification";
-import { cancelSubscription } from "@/lib/lemonsqueezy";
+import { revokeSubscription } from "@/lib/polar";
 import { prisma } from "@/lib/prisma";
 import { requireProfile, requireUser } from "@/lib/session";
 import { UploadError, removeAvatar as deleteAvatarBlob, uploadAvatar } from "@/lib/uploads";
@@ -203,9 +203,9 @@ export async function deleteAccountAction(
 
   // Deleting the local row without cancelling the provider subscription would
   // leave the customer subscribed and still being charged.
-  if (user.subscription?.lemonSqueezySubscriptionId) {
+  if (user.subscription?.polarSubscriptionId) {
     try {
-      await cancelSubscription(user.subscription.lemonSqueezySubscriptionId);
+      await revokeSubscription(user.subscription.polarSubscriptionId);
     } catch {
       return {
         error:
