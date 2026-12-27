@@ -129,13 +129,13 @@ export const THEME_PRESETS: Record<
     theme: {
       preset: "minimal",
       background:
-        "repeating-linear-gradient(0deg, rgba(74, 57, 39, 0.018) 0 1px, transparent 1px 7px), radial-gradient(125% 90% at 50% 0%, #ffffff 0%, #fdfbf7 46%, #f2ebe0 100%)",
-      textColor: "#1f1a15",
-      mutedColor: "#766b5f",
+        "repeating-linear-gradient(0deg, rgba(74, 57, 39, 0.022) 0 1px, transparent 1px 7px), radial-gradient(120% 85% at 50% 0%, #fffefd 0%, #faf6ef 55%, #ede5d7 100%)",
+      textColor: "#211c17",
+      mutedColor: "#776b5e",
       accentColor: "#b4442f",
-      buttonColor: "#1f1a15",
+      buttonColor: "#211c17",
       buttonTextColor: "#fffdf8",
-      cardColor: "#fffefb",
+      cardColor: "#fffdfa",
       buttonStyle: "outline",
       buttonShape: "rounded",
       shadow: "soft",
@@ -607,12 +607,6 @@ export function isThemePresetKey(value: string): value is ThemePresetKey {
   return (THEME_PRESET_KEYS as readonly string[]).includes(value);
 }
 
-const LEGACY_PAPER_BACKGROUNDS = new Set([
-  "#f7f3ea",
-  "#fcfcfb",
-  "repeating-linear-gradient(0deg, rgba(74, 57, 39, 0.022) 0 1px, transparent 1px 7px), radial-gradient(120% 85% at 50% 0%, #fffefd 0%, #faf6ef 55%, #ede5d7 100%)",
-]);
-
 /**
  * Themes saved before a field existed are upgraded from their preset rather
  * than discarded, so older profiles keep their look. Legacy Paper profiles
@@ -623,9 +617,7 @@ export function parseTheme(value: unknown): Theme {
 
   const raw = value as Record<string, unknown>;
   const legacyPaper =
-    raw.preset === "minimal" &&
-    typeof raw.background === "string" &&
-    LEGACY_PAPER_BACKGROUNDS.has(raw.background);
+    raw.preset === "minimal" && (raw.background === "#f7f3ea" || raw.background === "#fcfcfb");
   const migrated = legacyPaper
     ? {
         ...THEME_PRESETS.minimal.theme,
@@ -704,16 +696,6 @@ export function buttonStyle(theme: Theme): CSSProperties {
 
   switch (theme.buttonStyle) {
     case "outline":
-      if (theme.preset === "minimal") {
-        return {
-          ...base,
-          background: "linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(252, 247, 239, 0.7))",
-          color: theme.textColor,
-          border: `1px solid ${mix(theme.buttonColor, 34)}`,
-          boxShadow:
-            "0 1px 0 rgba(255, 255, 255, 0.92) inset, 0 12px 22px -19px rgba(47, 33, 20, 0.5)",
-        };
-      }
       return {
         ...base,
         background: "transparent",
@@ -747,18 +729,6 @@ export function buttonStyle(theme: Theme): CSSProperties {
 }
 
 export function cardStyle(theme: Theme): CSSProperties {
-  if (theme.preset === "minimal") {
-    return {
-      background:
-        "linear-gradient(180deg, #fffefc 0%, #fffdfa 48%, #fbf7f0 100%)",
-      border: `1px solid ${mix(theme.textColor, 13)}`,
-      boxShadow:
-        "0 1px 0 0 rgba(255, 255, 255, 0.95) inset, 0 0 0 1px rgba(255, 255, 255, 0.55), 0 36px 70px -42px rgba(55, 38, 22, 0.45), 0 10px 24px -18px rgba(55, 38, 22, 0.14)",
-      backdropFilter: "blur(18px)",
-      WebkitBackdropFilter: "blur(18px)",
-    };
-  }
-
   return {
     background: theme.cardColor,
     border: `1px solid ${mix(theme.textColor, 14)}`,
@@ -787,7 +757,7 @@ export function textureStyle(theme: Theme): CSSProperties {
       return {
         backgroundImage: NOISE_TEXTURE,
         backgroundRepeat: "repeat",
-        opacity: theme.preset === "minimal" ? 0.38 : 0.5,
+        opacity: 0.5,
         mixBlendMode: "overlay",
       };
     default:

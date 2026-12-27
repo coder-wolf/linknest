@@ -268,8 +268,6 @@ function HeaderWidget({
   compact: boolean;
 }) {
   const centered = config.align === "center";
-  const paper = theme.preset === "minimal";
-  const paperRing = compact ? 3 : 4;
 
   return (
     <div className={cn("flex flex-col", centered ? "items-center text-center" : "items-start text-left")}>
@@ -281,15 +279,9 @@ function HeaderWidget({
           )}
           style={{
             borderRadius: avatarRadius(theme.avatarShape),
-            background: paper
-              ? "linear-gradient(145deg, #fffdfa 0%, #f1e9dc 100%)"
-              : mix(theme.textColor, 12),
-            border: `1px solid ${mix(theme.textColor, paper ? 14 : 16)}`,
-            boxShadow: paper
-              ? `0 0 0 ${paperRing}px rgba(255,255,255,0.72), 0 0 0 ${paperRing + 1}px ${mix(theme.textColor, 12)}, 0 20px 32px -24px rgba(47,33,20,0.5)`
-              : theme.shadow === "soft"
-                ? "0 16px 32px -22px rgba(0,0,0,0.6)"
-                : "none",
+            background: mix(theme.textColor, 12),
+            border: `1px solid ${mix(theme.textColor, 16)}`,
+            boxShadow: theme.shadow === "soft" ? "0 16px 32px -22px rgba(0,0,0,0.6)" : "none",
           }}
         >
           {profile.avatarUrl ? (
@@ -327,26 +319,6 @@ function HeaderWidget({
         >
           {profile.bio}
         </p>
-      ) : null}
-
-      {paper ? (
-        <span
-          aria-hidden
-          className={cn("flex items-center", compact ? "mt-2.5 gap-1.5" : "mt-4 gap-2")}
-        >
-          <span
-            className={cn("h-px", compact ? "w-5" : "w-7")}
-            style={{ background: mix(theme.textColor, 18) }}
-          />
-          <span
-            className={cn("rotate-45", compact ? "size-1" : "size-1.5")}
-            style={{ background: theme.accentColor }}
-          />
-          <span
-            className={cn("h-px", compact ? "w-5" : "w-7")}
-            style={{ background: mix(theme.textColor, 18) }}
-          />
-        </span>
       ) : null}
     </div>
   );
@@ -466,7 +438,6 @@ function SocialsWidget({
   if (socials.length === 0) return null;
 
   const alignment = config.align === "center" ? "justify-center" : "justify-start";
-  const paper = theme.preset === "minimal";
 
   return (
     <div className={cn("flex flex-wrap items-center", compact ? "gap-1.5" : "gap-2", alignment)}>
@@ -496,14 +467,9 @@ function SocialsWidget({
 
         const style = {
           borderRadius: "999px",
-          background: paper
-            ? "linear-gradient(180deg, rgba(255,255,255,0.92), rgba(250,245,237,0.82))"
-            : mix(theme.textColor, 10),
-          border: `1px solid ${mix(theme.textColor, paper ? 14 : 18)}`,
+          background: mix(theme.textColor, 10),
+          border: `1px solid ${mix(theme.textColor, 18)}`,
           color: theme.textColor,
-          boxShadow: paper
-            ? "0 1px 0 rgba(255,255,255,0.9) inset, 0 8px 14px -12px rgba(47,33,20,0.45)"
-            : undefined,
         };
 
         const key = social.id ?? `${social.platform}-${index}`;
