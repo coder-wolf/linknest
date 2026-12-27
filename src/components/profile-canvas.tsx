@@ -10,6 +10,7 @@ import {
   buttonStyle,
   cardStyle,
   fontStack,
+  isPaperTheme,
   mediaRadius,
   mix,
   readableOn,
@@ -116,7 +117,7 @@ export function ProfileCanvas({
             "w-full",
             card
               ? cn(
-                  "max-w-[440px]",
+                  "relative max-w-[440px]",
                   compact ? "rounded-[22px] px-3 py-5" : "rounded-[30px] px-6 py-8 sm:px-7",
                 )
               : fullBleed
@@ -125,6 +126,16 @@ export function ProfileCanvas({
           )}
           style={card ? cardStyle(theme) : undefined}
         >
+          {card && isPaperTheme(theme) ? (
+            <span
+              aria-hidden
+              className={cn(
+                "pointer-events-none absolute border",
+                compact ? "inset-2 rounded-[14px]" : "inset-2.5 rounded-[20px]",
+              )}
+              style={{ borderColor: mix(theme.textColor, 9) }}
+            />
+          ) : null}
           <div className={cn("flex flex-col", compact ? "gap-4" : "gap-6")}>
             {visible.map((widget) => (
               <WidgetRenderer
@@ -268,57 +279,121 @@ function HeaderWidget({
   compact: boolean;
 }) {
   const centered = config.align === "center";
+  const paper = isPaperTheme(theme);
+  const paperRing = compact ? 3 : 4;
 
   return (
     <div className={cn("flex flex-col", centered ? "items-center text-center" : "items-start text-left")}>
       {config.showAvatar ? (
-        <div
-          className={cn(
-            "flex shrink-0 items-center justify-center overflow-hidden font-semibold",
-            compact ? "size-16 text-xl" : "size-[88px] text-2xl",
-          )}
-          style={{
-            borderRadius: avatarRadius(theme.avatarShape),
-            background: mix(theme.textColor, 12),
-            border: `1px solid ${mix(theme.textColor, 16)}`,
-            boxShadow: theme.shadow === "soft" ? "0 16px 32px -22px rgba(0,0,0,0.6)" : "none",
-          }}
-        >
-          {profile.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={profile.avatarUrl}
-              alt={profile.displayName}
-              className="size-full object-cover"
-            />
-          ) : (
-            initials(profile.displayName || profile.username || "LN")
-          )}
+        <div className="relative shrink-0">
+          <div
+            className={cn(
+              "flex items-center justify-center overflow-hidden font-semibold",
+              compact ? "size-16 text-xl" : "size-[88px] text-2xl",
+            )}
+            style={{
+              borderRadius: avatarRadius(theme.avatarShape),
+              background: paper
+                ? "linear-gradient(145deg, #fffdfa 0%, #f1e9dc 100%)"
+                : mix(theme.textColor, 12),
+              border: `1px solid ${mix(theme.textColor, paper ? 14 : 16)}`,
+              boxShadow: paper
+                ? `0 0 0 ${paperRing}px rgba(255,255,255,0.72), 0 0 0 ${paperRing + 1}px ${mix(theme.textColor, 12)}, 0 20px 32px -24px rgba(47,33,20,0.5)`
+                : theme.shadow === "soft"
+                  ? "0 16px 32px -22px rgba(0,0,0,0.6)"
+                  : "none",
+            }}
+          >
+            {profile.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={profile.avatarUrl}
+                alt={profile.displayName}
+                className="size-full object-cover"
+              />
+            ) : (
+              initials(profile.displayName || profile.username || "LN")
+            )}
+          </div>
+          {paper ? (
+            <span
+              aria-hidden
+              className={cn(
+                "absolute flex items-center justify-center rounded-full border bg-[#fffefb]",
+                compact ? "-bottom-1 -right-1 size-4" : "-bottom-1.5 -right-1.5 size-5",
+              )}
+              style={{
+                borderColor: mix(theme.textColor, 14),
+                boxShadow: "0 6px 12px -8px rgba(47,33,20,0.55)",
+              }}
+            >
+              <span
+                className={cn("rotate-45", compact ? "size-1.5" : "size-2")}
+                style={{ background: theme.accentColor }}
+              />
+            </span>
+          ) : null}
         </div>
       ) : null}
 
       <h1
         className={cn(
-          "font-semibold leading-tight tracking-[-0.02em]",
-          compact ? "mt-3 text-xl" : "mt-4 text-[1.45rem]",
+          "font-semibold leading-tight",
+          paper ? "tracking-[-0.03em]" : "tracking-[-0.02em]",
+          compact
+            ? "mt-3 text-xl"
+            : paper
+              ? "mt-4 text-[1.65rem]"
+              : "mt-4 text-[1.45rem]",
         )}
       >
         {profile.displayName}
       </h1>
 
       {config.showUsername ? (
-        <p className="mt-0.5 text-[13px]" style={{ color: theme.mutedColor }}>
+        <p
+          className={
+            paper
+              ? "mt-2 text-[10px] font-medium uppercase tracking-[0.2em]"
+              : "mt-0.5 text-[13px]"
+          }
+          style={{ color: theme.mutedColor }}
+        >
           @{profile.username}
         </p>
       ) : null}
 
       {config.showBio && profile.bio ? (
         <p
-          className={cn("max-w-[340px] leading-relaxed", compact ? "mt-2 text-xs" : "mt-3 text-sm")}
+          className={cn(
+            "leading-relaxed",
+            paper ? "max-w-[320px] leading-[1.75]" : "max-w-[340px]",
+            compact ? "mt-2 text-xs" : "mt-3 text-sm",
+          )}
           style={{ color: theme.mutedColor }}
         >
           {profile.bio}
         </p>
+      ) : null}
+
+      {paper ? (
+        <span
+          aria-hidden
+          className={cn("flex items-center", compact ? "mt-2.5 gap-1.5" : "mt-4 gap-2")}
+        >
+          <span
+            className={cn("h-px", compact ? "w-5" : "w-7")}
+            style={{ background: mix(theme.textColor, 18) }}
+          />
+          <span
+            className={cn("rotate-45", compact ? "size-1" : "size-1.5")}
+            style={{ background: theme.accentColor }}
+          />
+          <span
+            className={cn("h-px", compact ? "w-5" : "w-7")}
+            style={{ background: mix(theme.textColor, 18) }}
+          />
+        </span>
       ) : null}
     </div>
   );
@@ -337,6 +412,8 @@ function LinksWidget({
   interactive: boolean;
   compact: boolean;
 }) {
+  const paper = isPaperTheme(theme);
+
   if (links.length === 0) {
     return (
       <div
@@ -373,7 +450,10 @@ function LinksWidget({
                 />
               ) : (
                 <span
-                  className="size-1.5 shrink-0 rounded-full"
+                  className={cn(
+                    "size-1.5 shrink-0",
+                    paper ? "rotate-45 rounded-[1px]" : "rounded-full",
+                  )}
                   style={{ background: theme.accentColor }}
                 />
               )
@@ -382,7 +462,12 @@ function LinksWidget({
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold leading-snug">{link.title}</span>
               {config.showDescriptions && link.description ? (
-                <span className="mt-0.5 block truncate text-[11px] opacity-70">
+                <span
+                  className={cn(
+                    "mt-0.5 block truncate text-[11px]",
+                    paper ? "italic opacity-75" : "opacity-70",
+                  )}
+                >
                   {link.description}
                 </span>
               ) : null}
@@ -438,6 +523,7 @@ function SocialsWidget({
   if (socials.length === 0) return null;
 
   const alignment = config.align === "center" ? "justify-center" : "justify-start";
+  const paper = isPaperTheme(theme);
 
   return (
     <div className={cn("flex flex-wrap items-center", compact ? "gap-1.5" : "gap-2", alignment)}>
@@ -467,9 +553,14 @@ function SocialsWidget({
 
         const style = {
           borderRadius: "999px",
-          background: mix(theme.textColor, 10),
-          border: `1px solid ${mix(theme.textColor, 18)}`,
+          background: paper
+            ? "linear-gradient(180deg, rgba(255,255,255,0.92), rgba(250,245,237,0.82))"
+            : mix(theme.textColor, 10),
+          border: `1px solid ${mix(theme.textColor, paper ? 14 : 18)}`,
           color: theme.textColor,
+          boxShadow: paper
+            ? "0 1px 0 rgba(255,255,255,0.9) inset, 0 8px 14px -12px rgba(47,33,20,0.45)"
+            : undefined,
         };
 
         const key = social.id ?? `${social.platform}-${index}`;
@@ -531,12 +622,15 @@ function ImageWidget({
   theme: Theme;
   interactive: boolean;
 }) {
+  const radius = mediaRadius(theme.buttonShape);
+  const paper = isPaperTheme(theme);
+
   if (!config.url) {
     return (
       <div
         className="flex aspect-[4/3] items-center justify-center border border-dashed text-xs"
         style={{
-          borderRadius: mediaRadius(theme.buttonShape),
+          borderRadius: radius,
           borderColor: mix(theme.textColor, 22),
           color: theme.mutedColor,
         }}
@@ -551,22 +645,41 @@ function ImageWidget({
     <img
       src={config.url}
       alt={config.alt}
-      className="max-h-[340px] w-full object-cover"
-      style={{ borderRadius: mediaRadius(theme.buttonShape) }}
+      className="block max-h-[340px] w-full object-cover"
+      style={{ borderRadius: radius }}
     />
+  );
+  const framedImage = paper ? (
+    <div
+      style={{
+        padding: 6,
+        background: "#fffefb",
+        borderRadius: radius,
+        border: `1px solid ${mix(theme.textColor, 14)}`,
+        boxShadow:
+          "0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 18px 30px -24px rgba(47, 33, 20, 0.5), 0 4px 10px -8px rgba(47, 33, 20, 0.18)",
+      }}
+    >
+      {image}
+    </div>
+  ) : (
+    image
   );
 
   return (
     <figure>
       {config.href && interactive ? (
         <a href={config.href} target="_blank" rel="noreferrer" className="block">
-          {image}
+          {framedImage}
         </a>
       ) : (
-        image
+        framedImage
       )}
       {config.caption ? (
-        <figcaption className="mt-2 text-center text-xs" style={{ color: theme.mutedColor }}>
+        <figcaption
+          className={cn("mt-2 text-center text-xs", paper && "italic")}
+          style={{ color: theme.mutedColor }}
+        >
           {config.caption}
         </figcaption>
       ) : null}
@@ -585,13 +698,21 @@ function VideoWidget({
 }) {
   const embed = resolveEmbed(config.url);
   const radius = mediaRadius(theme.buttonShape);
+  const paper = isPaperTheme(theme);
+  const paperMediaShadow = paper
+    ? "0 1px 0 rgba(255,255,255,0.9) inset, 0 18px 30px -24px rgba(47,33,20,0.5)"
+    : undefined;
 
   if (embed) {
     return (
       <figure>
         <div
           className="overflow-hidden"
-          style={{ borderRadius: radius, border: `1px solid ${mix(theme.textColor, 16)}` }}
+          style={{
+            borderRadius: radius,
+            border: `1px solid ${mix(theme.textColor, 16)}`,
+            boxShadow: paperMediaShadow,
+          }}
         >
           <div className="aspect-video w-full">
             <iframe
@@ -653,12 +774,19 @@ function MusicWidget({
 }) {
   const embed = resolveEmbed(config.url);
   const radius = mediaRadius(theme.buttonShape);
+  const paper = isPaperTheme(theme);
 
   if (embed && embed.kind === "spotify") {
     return (
       <div
         className="overflow-hidden"
-        style={{ borderRadius: radius, border: `1px solid ${mix(theme.textColor, 16)}` }}
+        style={{
+          borderRadius: radius,
+          border: `1px solid ${mix(theme.textColor, 16)}`,
+          boxShadow: paper
+            ? "0 1px 0 rgba(255,255,255,0.9) inset, 0 18px 30px -24px rgba(47,33,20,0.5)"
+            : undefined,
+        }}
       >
         <iframe
           src={embed.src}
@@ -710,6 +838,7 @@ function ButtonWidget({
   interactive: boolean;
 }) {
   const label = config.label || "Learn more";
+  const paper = isPaperTheme(theme);
   const className =
     "flex w-full items-center justify-center gap-2 px-4 py-3.5 text-sm font-semibold transition";
   const style = {
@@ -717,7 +846,9 @@ function ButtonWidget({
     background: theme.accentColor,
     color: readableOn(theme.accentColor, theme.buttonTextColor),
     border: "1px solid transparent",
-    boxShadow: shadowValue(theme),
+    boxShadow: paper
+      ? "0 1px 0 rgba(255,255,255,0.28) inset, 0 16px 26px -18px rgba(86,31,20,0.65)"
+      : shadowValue(theme),
   };
 
   const content = (
@@ -761,6 +892,16 @@ function DividerWidget({
             style={{ background: mix(theme.textColor, 35) }}
           />
         ))}
+      </div>
+    );
+  }
+
+  if (config.style === "line" && isPaperTheme(theme)) {
+    return (
+      <div className="flex w-full items-center gap-2" aria-hidden>
+        <span className="h-px flex-1" style={{ background: mix(theme.textColor, 16) }} />
+        <span className="size-1 rotate-45" style={{ background: theme.accentColor }} />
+        <span className="h-px flex-1" style={{ background: mix(theme.textColor, 16) }} />
       </div>
     );
   }
