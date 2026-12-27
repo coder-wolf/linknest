@@ -15,11 +15,11 @@ let lastDbPrune = 0;
 export function clientIp(headerStore: HeaderReader) {
   // Prefer headers controlled by the hosting proxy; fall back to the last
   // x-forwarded-for hop so self-hosted clients can't spoof the first entry.
-  const realIp = headerStore.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
-
   const vercelForwarded = headerStore.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
   if (vercelForwarded) return vercelForwarded;
+
+  const realIp = headerStore.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
 
   const forwarded = headerStore
     .get("x-forwarded-for")
