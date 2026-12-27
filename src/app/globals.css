@@ -125,6 +125,31 @@ input[type="color"]::-webkit-color-swatch {
   border-radius: 8px;
 }
 
+/* Paper theme hover polish — inline theme styles need !important to transition. */
+.paper-link:hover,
+.paper-link:focus-visible {
+  border-color: color-mix(in srgb, var(--paper-accent) 55%, transparent) !important;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.96) inset,
+    0 14px 24px -18px rgba(47, 32, 18, 0.5) !important;
+}
+
+.paper-chip:hover,
+.paper-chip:focus-visible {
+  border-color: color-mix(in srgb, var(--paper-accent) 45%, transparent) !important;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset,
+    0 10px 16px -12px rgba(47, 32, 18, 0.45) !important;
+}
+
+.paper-cta:hover,
+.paper-cta:focus-visible {
+  filter: brightness(1.05);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.3) inset,
+    0 18px 28px -18px rgba(86, 31, 20, 0.7) !important;
+}
+
 /* Landing page motion — subtle, and disabled for reduced-motion users. */
 @keyframes ln-float {
   0%,

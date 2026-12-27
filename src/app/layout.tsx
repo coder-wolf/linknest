@@ -21,6 +21,7 @@ const spaceGrotesk = Space_Grotesk({
 const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin"],
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {

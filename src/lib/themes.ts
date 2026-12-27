@@ -704,7 +704,8 @@ export function buttonStyle(theme: Theme): CSSProperties {
   const base: CSSProperties = {
     borderRadius: shapeRadius(theme.buttonShape),
     boxShadow: shadowValue(theme),
-    transition: "transform 150ms ease, filter 150ms ease, background-color 150ms ease",
+    transition:
+      "transform 150ms ease, filter 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease",
   };
 
   switch (theme.buttonStyle) {
@@ -751,11 +752,16 @@ export function buttonStyle(theme: Theme): CSSProperties {
   }
 }
 
+const PAPER_GRAIN =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='0.12'/%3E%3C/svg%3E\")";
+
 export function cardStyle(theme: Theme): CSSProperties {
   if (isPaperTheme(theme)) {
     return {
-      background:
-        "linear-gradient(160deg, #fffefc 0%, #fffdfa 52%, #faf5ec 100%)",
+      backgroundImage: `linear-gradient(160deg, #fffefc 0%, #fffdfa 52%, #faf5ec 100%), ${PAPER_GRAIN}`,
+      backgroundRepeat: "no-repeat, repeat",
+      backgroundSize: "auto, 160px 160px",
+      backgroundBlendMode: "normal, multiply",
       border: `1px solid ${mix(theme.textColor, 15)}`,
       boxShadow:
         "0 1px 0 0 rgba(255, 255, 255, 0.96) inset, 0 0 0 1px rgba(255, 255, 255, 0.55), 0 22px 44px -30px rgba(53, 36, 20, 0.45), 0 48px 90px -56px rgba(53, 36, 20, 0.42)",

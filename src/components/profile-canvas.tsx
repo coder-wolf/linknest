@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ExternalLink, Music, Play } from "lucide-react";
 import { AvatarImage } from "@/components/avatar-image";
@@ -84,15 +84,17 @@ export function ProfileCanvas({
 }: ProfileCanvasProps) {
   const visible = widgets.filter((widget) => widget.isVisible !== false);
   const card = theme.layout === "card" && !fullBleed;
+  const rootStyle = {
+    background: theme.background,
+    color: theme.textColor,
+    fontFamily: fontStack(theme.font),
+    "--paper-accent": theme.accentColor,
+  } as CSSProperties;
 
   return (
     <div
       className={cn("relative overflow-hidden", className)}
-      style={{
-        background: theme.background,
-        color: theme.textColor,
-        fontFamily: fontStack(theme.font),
-      }}
+      style={rootStyle}
     >
       {theme.backgroundImageUrl ? (
         <div
@@ -460,7 +462,14 @@ function LinksWidget({
             ) : null}
 
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold leading-snug">{link.title}</span>
+              <span
+                className={cn(
+                  "block truncate font-semibold leading-snug",
+                  paper ? "text-[15px]" : "text-sm",
+                )}
+              >
+                {link.title}
+              </span>
               {config.showDescriptions && link.description ? (
                 <span
                   className={cn(
@@ -481,6 +490,7 @@ function LinksWidget({
           "group flex w-full items-center text-left",
           compact ? "gap-2.5" : "gap-3",
           config.layout === "grid" ? "px-3 py-3" : compact ? "px-3 py-2.5" : "px-4 py-3.5",
+          paper && "paper-link",
           interactive && "hover:-translate-y-0.5 hover:brightness-[1.03] active:translate-y-0",
         );
 
@@ -548,6 +558,7 @@ function SocialsWidget({
             : compact
               ? "size-8"
               : "size-10",
+          paper && "paper-chip",
           interactive && "hover:-translate-y-0.5 hover:opacity-90",
         );
 
@@ -595,15 +606,42 @@ function TextWidget({
   theme: Theme;
 }) {
   if (!config.heading && !config.body) return null;
+  const paper = isPaperTheme(theme);
 
   return (
     <div
       className={cn("w-full", config.align === "center" ? "mx-auto max-w-[360px] text-center" : "text-left")}
     >
-      {config.heading ? <h2 className="text-base font-semibold">{config.heading}</h2> : null}
+      {config.heading ? (
+        <div
+          className={cn(
+            paper && "flex flex-col",
+            config.align === "center" ? "items-center" : "items-start",
+          )}
+        >
+          <h2
+            className={cn(
+              "text-base font-semibold",
+              paper && "text-[1.05rem] tracking-[-0.01em]",
+            )}
+          >
+            {config.heading}
+          </h2>
+          {paper ? (
+            <span
+              aria-hidden
+              className="mt-2 block h-px w-7"
+              style={{ background: mix(theme.accentColor, 65) }}
+            />
+          ) : null}
+        </div>
+      ) : null}
       {config.body ? (
         <p
-          className="mt-1.5 whitespace-pre-line text-sm leading-relaxed"
+          className={cn(
+            "mt-1.5 whitespace-pre-line leading-relaxed",
+            paper ? "text-[13px] leading-[1.75]" : "text-sm",
+          )}
           style={{ color: theme.mutedColor }}
         >
           {config.body}
@@ -839,8 +877,10 @@ function ButtonWidget({
 }) {
   const label = config.label || "Learn more";
   const paper = isPaperTheme(theme);
-  const className =
-    "flex w-full items-center justify-center gap-2 px-4 py-3.5 text-sm font-semibold transition";
+  const className = cn(
+    "flex w-full items-center justify-center gap-2 px-4 py-3.5 text-sm font-semibold transition",
+    paper && "paper-cta",
+  );
   const style = {
     borderRadius: shapeRadius(theme.buttonShape),
     background: theme.accentColor,
@@ -924,7 +964,11 @@ function SmartLinkCard({
   theme: Theme;
   interactive: boolean;
 }) {
-  const className = "flex w-full items-center gap-3 px-4 py-3.5 text-left";
+  const paper = isPaperTheme(theme);
+  const className = cn(
+    "flex w-full items-center gap-3 px-4 py-3.5 text-left",
+    paper && "paper-link",
+  );
   const style = {
     ...buttonStyle(theme),
     borderRadius: mediaRadius(theme.buttonShape),

@@ -6,6 +6,7 @@ import {
   avatarRadius,
   cardStyle,
   fontStack,
+  isPaperTheme,
   miniButtonStyle,
   mix,
   presetSwatchStyle,
@@ -26,6 +27,7 @@ export function ThemeGallery() {
 
 function ThemeTile({ preset }: { preset: ThemePresetKey }) {
   const { label, description, theme } = THEME_PRESETS[preset];
+  const paper = isPaperTheme(theme);
 
   return (
     <Link
@@ -49,10 +51,17 @@ function ThemeTile({ preset }: { preset: ThemePresetKey }) {
           <div
             className={cn(
               "flex h-full flex-col items-center justify-center gap-1.5",
-              theme.layout === "card" && "rounded-[14px] px-3 py-4",
+              theme.layout === "card" && "relative rounded-[14px] px-3 py-4",
             )}
             style={theme.layout === "card" ? cardStyle(theme) : undefined}
           >
+            {theme.layout === "card" && paper ? (
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-1.5 rounded-[10px] border"
+                style={{ borderColor: mix(theme.textColor, 9) }}
+              />
+            ) : null}
             <span
               className="flex size-8 items-center justify-center text-[10px] font-semibold"
               style={{
@@ -78,7 +87,10 @@ function ThemeTile({ preset }: { preset: ThemePresetKey }) {
                   style={miniButtonStyle(theme)}
                 >
                   <span
-                    className="size-1 rounded-full"
+                    className={cn(
+                      "size-1 shrink-0",
+                      paper ? "rotate-45 rounded-[1px]" : "rounded-full",
+                    )}
                     style={{ background: theme.accentColor }}
                     aria-hidden
                   />
