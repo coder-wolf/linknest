@@ -753,15 +753,18 @@ export function buttonStyle(theme: Theme): CSSProperties {
 }
 
 const PAPER_GRAIN =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='0.12'/%3E%3C/svg%3E\")";
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.22'/%3E%3C/svg%3E\")";
+
+const PAPER_FIBERS =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='288' height='288'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.026 0.38' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='0.3'/%3E%3C/svg%3E\")";
 
 export function cardStyle(theme: Theme): CSSProperties {
   if (isPaperTheme(theme)) {
     return {
-      backgroundImage: `linear-gradient(160deg, #fffefc 0%, #fffdfa 52%, #faf5ec 100%), ${PAPER_GRAIN}`,
-      backgroundRepeat: "no-repeat, repeat",
-      backgroundSize: "auto, 160px 160px",
-      backgroundBlendMode: "normal, multiply",
+      backgroundImage: `${PAPER_FIBERS}, ${PAPER_GRAIN}, linear-gradient(160deg, #fffefc 0%, #fffdfa 52%, #faf5ec 100%)`,
+      backgroundRepeat: "repeat, repeat, no-repeat",
+      backgroundSize: "288px 288px, 192px 192px, auto",
+      backgroundBlendMode: "soft-light, multiply, normal",
       border: `1px solid ${mix(theme.textColor, 15)}`,
       boxShadow:
         "0 1px 0 0 rgba(255, 255, 255, 0.96) inset, 0 0 0 1px rgba(255, 255, 255, 0.55), 0 22px 44px -30px rgba(53, 36, 20, 0.45), 0 48px 90px -56px rgba(53, 36, 20, 0.42)",
@@ -795,10 +798,19 @@ export function textureStyle(theme: Theme): CSSProperties {
         backgroundSize: "20px 20px",
       };
     case "noise":
+      if (isPaperTheme(theme)) {
+        return {
+          backgroundImage: `${PAPER_FIBERS}, ${PAPER_GRAIN}`,
+          backgroundRepeat: "repeat",
+          backgroundSize: "288px 288px, 192px 192px",
+          opacity: 0.5,
+          mixBlendMode: "multiply",
+        };
+      }
       return {
         backgroundImage: NOISE_TEXTURE,
         backgroundRepeat: "repeat",
-        opacity: isPaperTheme(theme) ? 0.38 : 0.5,
+        opacity: 0.5,
         mixBlendMode: "overlay",
       };
     default:
