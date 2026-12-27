@@ -609,18 +609,28 @@ export function isThemePresetKey(value: string): value is ThemePresetKey {
 
 /**
  * Themes saved before a field existed are upgraded from their preset rather
- * than discarded, so older profiles keep their look.
+ * than discarded, so older profiles keep their look. Legacy Paper profiles
+ * also inherit the refreshed preset unless they were customized.
  */
 export function parseTheme(value: unknown): Theme {
   if (!value || typeof value !== "object") return DEFAULT_THEME;
 
   const raw = value as Record<string, unknown>;
+  const legacyPaper =
+    raw.preset === "minimal" && (raw.background === "#f7f3ea" || raw.background === "#fcfcfb");
+  const migrated = legacyPaper
+    ? {
+        ...THEME_PRESETS.minimal.theme,
+        backgroundImageUrl:
+          typeof raw.backgroundImageUrl === "string" ? raw.backgroundImageUrl : null,
+      }
+    : raw;
   const preset =
-    typeof raw.preset === "string" && isThemePresetKey(raw.preset)
-      ? THEME_PRESETS[raw.preset].theme
+    typeof migrated.preset === "string" && isThemePresetKey(migrated.preset)
+      ? THEME_PRESETS[migrated.preset].theme
       : DEFAULT_THEME;
 
-  const result = themeSchema.safeParse({ ...preset, ...raw });
+  const result = themeSchema.safeParse({ ...preset, ...migrated });
   return result.success ? result.data : preset;
 }
 
