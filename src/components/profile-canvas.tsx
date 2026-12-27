@@ -646,13 +646,13 @@ function ImageWidget({
       src={config.url}
       alt={config.alt}
       className="block max-h-[340px] w-full object-cover"
-      style={{ borderRadius: paper ? 0 : radius }}
+      style={{ borderRadius: radius }}
     />
   );
   const framedImage = paper ? (
     <div
-      className="overflow-hidden"
       style={{
+        padding: 6,
         background: "#fffefb",
         borderRadius: radius,
         border: `1px solid ${mix(theme.textColor, 14)}`,
