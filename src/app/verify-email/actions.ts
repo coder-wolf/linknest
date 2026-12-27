@@ -19,7 +19,7 @@ export async function resendVerificationAction(): Promise<VerifyState> {
     return { error: "Your email is already verified." };
   }
 
-  const limiter = rateLimit(await clientKey(`verify:${user.id}`), 5, 60 * 60 * 1000);
+  const limiter = await rateLimit(await clientKey(`verify:${user.id}`), 5, 60 * 60 * 1000);
   if (!limiter.ok) {
     return { error: rateLimitMessage(limiter.retryAfter) };
   }

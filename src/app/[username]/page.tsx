@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ProfileCanvas, type CanvasWidget } from "@/components/profile-canvas";
 import { ViewTracker } from "@/components/view-tracker";
 import { prisma } from "@/lib/prisma";
-import { isPaidPlan } from "@/lib/plan-access";
+import { hasProAccess } from "@/lib/plan-access";
 import { getSessionUser } from "@/lib/session";
 import { fontStack, parseTheme } from "@/lib/themes";
 import { STARTER_WIDGETS } from "@/lib/widgets";
@@ -16,7 +16,11 @@ async function getProfile(username: string) {
   return prisma.profile.findUnique({
     where: { username: username.toLowerCase() },
     include: {
-      user: { select: { subscription: { select: { plan: true } } } },
+      user: {
+        select: {
+          subscription: { select: { plan: true, status: true, currentPeriodEnd: true } },
+        },
+      },
       links: {
         where: { isActive: true },
         orderBy: { position: "asc" },
@@ -92,9 +96,8 @@ export default async function PublicProfilePage({ params }: PageProps) {
   if (!profile.isPublished && !isOwner) notFound();
 
   const theme = parseTheme(profile.theme);
-  const plan = profile.user.subscription?.plan ?? "FREE";
-  const showBranding = plan === "FREE";
-  const paid = isPaidPlan(plan);
+  const paid = hasProAccess(profile.user.subscription);
+  const showBranding = !paid;
   const links = paid
     ? profile.links
     : profile.links.map((link) => ({ ...link, iconUrl: null }));

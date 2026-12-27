@@ -1,9 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isPaidPlan, themeAccessIssue } from "@/lib/plan-access";
+import { isPaidPlan, effectivePlan, themeAccessIssue } from "@/lib/plan-access";
 import { prisma } from "@/lib/prisma";
-import { requireProfile } from "@/lib/session";
+import { DEMO_READ_ONLY_MESSAGE, isDemoAccount, requireProfile } from "@/lib/session";
 import { themeSchema } from "@/lib/themes";
 
 export type ThemeState = {
@@ -17,6 +17,7 @@ function text(formData: FormData, key: string) {
 
 export async function updateThemeAction(_prev: ThemeState, formData: FormData): Promise<ThemeState> {
   const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return { error: DEMO_READ_ONLY_MESSAGE };
 
   const backgroundImageUrl = text(formData, "backgroundImageUrl");
 
@@ -43,10 +44,11 @@ export async function updateThemeAction(_prev: ThemeState, formData: FormData): 
     return { error: parsed.error.issues[0]?.message ?? "Check your theme settings" };
   }
 
-  const accessIssue = themeAccessIssue(parsed.data, user.subscription?.plan);
+  const plan = effectivePlan(user.subscription);
+  const accessIssue = themeAccessIssue(parsed.data, plan);
   if (accessIssue) return { error: accessIssue };
 
-  const theme = isPaidPlan(user.subscription?.plan)
+  const theme = isPaidPlan(plan)
     ? parsed.data
     : { ...parsed.data, backgroundImageUrl: null };
 

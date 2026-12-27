@@ -2,6 +2,17 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
+export const DEMO_ACCOUNT_EMAIL = (
+  process.env.DEMO_EMAIL?.trim().toLowerCase() || "demo@linknest.com"
+);
+
+export const DEMO_READ_ONLY_MESSAGE =
+  "The shared demo account is read-only. Create your own free account to make changes.";
+
+export function isDemoAccount(user: { email?: string | null }) {
+  return user.email?.trim().toLowerCase() === DEMO_ACCOUNT_EMAIL;
+}
+
 export async function getSessionUser() {
   const session = await auth();
   if (!session?.user?.id) return null;

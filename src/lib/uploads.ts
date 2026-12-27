@@ -90,7 +90,7 @@ export async function uploadAvatar({
     throw new UploadError("That file doesn't look like a valid image.");
   }
 
-  const limiter = rateLimit(await clientKey(`avatar:${userId}`), 20, 60 * 60 * 1000);
+  const limiter = await rateLimit(await clientKey(`avatar:${userId}`), 20, 60 * 60 * 1000);
   if (!limiter.ok) {
     throw new UploadError("Too many photo uploads. Try again later.");
   }
@@ -117,7 +117,16 @@ export async function uploadAvatar({
 
 /** Only deletes blobs in our own Vercel Blob store. */
 export async function removeAvatar(url: string | null | undefined) {
-  if (!url || !url.includes(".blob.vercel-storage.com")) return;
+  if (!url) return;
+  let hostname: string;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:") return;
+    hostname = parsed.hostname.toLowerCase();
+  } catch {
+    return;
+  }
+  if (!hostname.endsWith(".blob.vercel-storage.com")) return;
   if (!process.env.BLOB_READ_WRITE_TOKEN) return;
 
   try {

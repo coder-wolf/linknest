@@ -13,7 +13,7 @@ const sections = [
   },
   {
     title: "Analytics and cookies",
-    body: "We do not use advertising cookies or third-party trackers. Public page analytics record the event type, referrer hostname, a coarse device category and a daily rotating visitor hash derived from IP and user agent. The hash is not stored with your account and cannot be used to identify a person across days.",
+    body: "We do not use advertising cookies or third-party trackers. Public page analytics record the event type, referrer hostname, a coarse device category and a daily rotating visitor hash keyed with a server-side secret and derived from IP and user agent. The hash is not stored with your account and cannot be used to identify a person across days.",
   },
   {
     title: "How we use data",

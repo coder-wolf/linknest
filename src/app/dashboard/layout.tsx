@@ -5,12 +5,13 @@ import { DashboardNav } from "@/components/dashboard/nav";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/card";
+import { effectivePlan } from "@/lib/plan-access";
 import { requireProfile } from "@/lib/session";
 import { initials } from "@/lib/utils";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, profile } = await requireProfile();
-  const plan = user.subscription?.plan ?? "FREE";
+  const plan = effectivePlan(user.subscription);
 
   return (
     <div className="min-h-screen lg:flex">

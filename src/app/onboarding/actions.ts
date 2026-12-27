@@ -5,7 +5,11 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/session";
+import {
+  DEMO_READ_ONLY_MESSAGE,
+  isDemoAccount,
+  requireUser,
+} from "@/lib/session";
 import { DEFAULT_THEME } from "@/lib/themes";
 import { UploadError, removeAvatar, uploadAvatar } from "@/lib/uploads";
 import { STARTER_WIDGETS } from "@/lib/widgets";
@@ -40,6 +44,7 @@ export async function completeOnboardingAction(
   formData: FormData,
 ): Promise<OnboardingState> {
   const user = await requireUser();
+  if (isDemoAccount(user)) return { error: DEMO_READ_ONLY_MESSAGE };
   if (user.profile) redirect("/dashboard");
 
   const parsed = onboardingSchema.safeParse({

@@ -10,7 +10,13 @@ import { sendVerificationEmail } from "@/lib/email";
 import { issueEmailVerificationToken } from "@/lib/email-verification";
 import { revokeSubscription } from "@/lib/polar";
 import { prisma } from "@/lib/prisma";
-import { requireProfile, requireUser } from "@/lib/session";
+import { rateLimit, rateLimitMessage } from "@/lib/rate-limit";
+import {
+  DEMO_READ_ONLY_MESSAGE,
+  isDemoAccount,
+  requireProfile,
+  requireUser,
+} from "@/lib/session";
 import { UploadError, removeAvatar as deleteAvatarBlob, uploadAvatar } from "@/lib/uploads";
 import {
   bioSchema,
@@ -45,6 +51,7 @@ export async function updateProfileAction(
   formData: FormData,
 ): Promise<SettingsState> {
   const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return { error: DEMO_READ_ONLY_MESSAGE };
   const parsed = profileSchema.safeParse({
     displayName: formData.get("displayName"),
     username: formData.get("username"),
@@ -114,6 +121,9 @@ export async function updateEmailAction(
   formData: FormData,
 ): Promise<SettingsState> {
   const user = await requireUser();
+  if (isDemoAccount(user)) return { error: DEMO_READ_ONLY_MESSAGE };
+  const limiter = await rateLimit(`settings-password:${user.id}`, 10, 15 * 60 * 1000);
+  if (!limiter.ok) return { error: rateLimitMessage(limiter.retryAfter) };
   const email = emailSchema.safeParse(formData.get("email"));
   if (!email.success) return { fieldErrors: { email: "Enter a valid email address" } };
 
@@ -127,7 +137,7 @@ export async function updateEmailAction(
     where: { email: email.data },
     select: { id: true },
   });
-  if (existing) return { fieldErrors: { email: "That email is already in use" } };
+  if (existing) return { fieldErrors: { email: "That email address can't be used. Try another one." } };
 
   await prisma.user.update({
     where: { id: user.id },
@@ -164,6 +174,9 @@ export async function updatePasswordAction(
   formData: FormData,
 ): Promise<SettingsState> {
   const user = await requireUser();
+  if (isDemoAccount(user)) return { error: DEMO_READ_ONLY_MESSAGE };
+  const limiter = await rateLimit(`settings-password:${user.id}`, 10, 15 * 60 * 1000);
+  if (!limiter.ok) return { error: rateLimitMessage(limiter.retryAfter) };
   const parsed = passwordChangeSchema.safeParse({
     currentPassword: formData.get("currentPassword"),
     newPassword: formData.get("newPassword"),
@@ -191,6 +204,9 @@ export async function deleteAccountAction(
   formData: FormData,
 ): Promise<SettingsState> {
   const user = await requireUser();
+  if (isDemoAccount(user)) return { error: DEMO_READ_ONLY_MESSAGE };
+  const limiter = await rateLimit(`settings-delete:${user.id}`, 10, 15 * 60 * 1000);
+  if (!limiter.ok) return { error: rateLimitMessage(limiter.retryAfter) };
   const password = String(formData.get("password") ?? "");
   const confirmation = String(formData.get("confirmation") ?? "");
 

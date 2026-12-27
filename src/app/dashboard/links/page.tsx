@@ -4,12 +4,17 @@ import { ArrowUpRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireProfile } from "@/lib/session";
 import { LinkManager } from "./link-manager";
-import { canUseLinkIcons, linkLimitForPlan } from "@/lib/plan-access";
+import {
+  canUseLinkIcons,
+  effectivePlan,
+  linkLimitForPlan,
+} from "@/lib/plan-access";
 
 export const metadata: Metadata = { title: "My links" };
 
 export default async function LinksPage() {
   const { user, profile } = await requireProfile();
+  const plan = effectivePlan(user.subscription);
 
   const links = await prisma.link.findMany({
     where: { profileId: profile.id },
@@ -46,8 +51,8 @@ export default async function LinksPage() {
       <LinkManager
         key={links.map((link) => link.id).join("-")}
         links={links}
-        canUseIcons={canUseLinkIcons(user.subscription?.plan)}
-        linkLimit={linkLimitForPlan(user.subscription?.plan)}
+        canUseIcons={canUseLinkIcons(plan)}
+        linkLimit={linkLimitForPlan(plan)}
       />
     </div>
   );

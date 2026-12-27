@@ -9,6 +9,7 @@ import {
   UPGRADE_HREF,
   analyticsDaysForPlan,
   canUseAdvancedAnalytics,
+  effectivePlan,
 } from "@/lib/plan-access";
 import { requireProfile } from "@/lib/session";
 import { formatNumber } from "@/lib/utils";
@@ -23,7 +24,7 @@ export default async function AnalyticsPage({
   const params = await searchParams;
   const requested = Number(params.range);
   const { user, profile } = await requireProfile();
-  const plan = user.subscription?.plan ?? "FREE";
+  const plan = effectivePlan(user.subscription);
   const days = analyticsDaysForPlan(plan, requested);
   const advanced = canUseAdvancedAnalytics(plan);
 

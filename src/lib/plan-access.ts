@@ -26,6 +26,33 @@ export function isPaidPlan(plan: PlanKey | string | null | undefined) {
   return plan === "PRO";
 }
 
+type SubscriptionAccess = {
+  plan?: string | null;
+  status?: string | null;
+  currentPeriodEnd?: Date | null;
+} | null | undefined;
+
+const ACCESS_GRACE_MS = 60 * 60 * 1000;
+
+/**
+ * Access is derived from the subscription row rather than trusted blindly
+ * from `plan`, so a missed or failed webhook can't leave Pro active forever.
+ */
+export function hasProAccess(subscription: SubscriptionAccess) {
+  if (!subscription || subscription.plan !== "PRO") return false;
+  if (subscription.status === "PAUSED") return false;
+
+  if (subscription.currentPeriodEnd) {
+    return subscription.currentPeriodEnd.getTime() + ACCESS_GRACE_MS > Date.now();
+  }
+
+  return subscription.status === "ACTIVE" || subscription.status === "PAST_DUE";
+}
+
+export function effectivePlan(subscription: SubscriptionAccess): PlanKey {
+  return hasProAccess(subscription) ? "PRO" : "FREE";
+}
+
 export function canUseThemePreset(plan: PlanKey | string | null | undefined, preset: ThemePresetKey) {
   return isPaidPlan(plan) || FREE_THEME_PRESETS.includes(preset);
 }

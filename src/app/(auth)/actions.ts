@@ -41,14 +41,17 @@ export async function signupAction(_prev: AuthState, formData: FormData): Promis
   });
   if (!parsed.success) return { error: firstIssue(parsed.error) };
 
-  const limiter = rateLimit(await clientKey("signup"), 10, 60 * 60 * 1000);
+  const limiter = await rateLimit(await clientKey("signup"), 10, 60 * 60 * 1000);
   if (!limiter.ok) return { error: rateLimitMessage(limiter.retryAfter) };
 
   const { email, password } = parsed.data;
 
   const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });
   if (existing) {
-    return { error: "An account with that email already exists. Try logging in instead." };
+    return {
+      message:
+        "If that email can be registered, check your inbox to finish. If you already have an account, log in or reset your password.",
+    };
   }
 
   const passwordHash = await hash(password, 12);
@@ -95,10 +98,10 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
   });
   if (!parsed.success) return { error: firstIssue(parsed.error) };
 
-  const limiter = rateLimit(await clientKey("login"), 10, 15 * 60 * 1000);
+  const limiter = await rateLimit(await clientKey("login"), 10, 15 * 60 * 1000);
   if (!limiter.ok) return { error: rateLimitMessage(limiter.retryAfter) };
 
-  const accountLimiter = rateLimit(
+  const accountLimiter = await rateLimit(
     `login-account:${parsed.data.email}`,
     50,
     60 * 60 * 1000,
@@ -128,10 +131,10 @@ export async function requestPasswordResetAction(
   const email = emailSchema.safeParse(formData.get("email"));
   if (!email.success) return { error: "Enter a valid email address" };
 
-  const limiter = rateLimit(await clientKey("reset"), 5, 60 * 60 * 1000);
+  const limiter = await rateLimit(await clientKey("reset"), 5, 60 * 60 * 1000);
   if (!limiter.ok) return { error: rateLimitMessage(limiter.retryAfter) };
 
-  const emailLimiter = rateLimit(`reset-email:${email.data}`, 5, 60 * 60 * 1000);
+  const emailLimiter = await rateLimit(`reset-email:${email.data}`, 5, 60 * 60 * 1000);
   if (!emailLimiter.ok) return { error: rateLimitMessage(emailLimiter.retryAfter) };
 
   const genericMessage =

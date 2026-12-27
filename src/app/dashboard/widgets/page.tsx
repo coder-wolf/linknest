@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { isPaidPlan } from "@/lib/plan-access";
+import { effectivePlan } from "@/lib/plan-access";
 import { requireProfile } from "@/lib/session";
 import { parseTheme } from "@/lib/themes";
 import { WidgetManager, type ManagedWidget } from "./widget-manager";
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Page builder" };
 
 export default async function WidgetsPage() {
   const { user, profile } = await requireProfile();
-  const plan = user.subscription?.plan ?? "FREE";
+  const plan = effectivePlan(user.subscription);
 
   const [widgets, links, socials] = await Promise.all([
     prisma.widget.findMany({
@@ -31,7 +31,7 @@ export default async function WidgetsPage() {
     }),
   ]);
 
-  const previewLinks = isPaidPlan(plan)
+  const previewLinks = plan === "PRO"
     ? links
     : links.map((link) => ({ ...link, iconUrl: null }));
 

@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { safeHostname } from "@/lib/utils";
 
@@ -9,9 +9,17 @@ export function detectDevice(userAgent: string | null | undefined) {
   return "desktop";
 }
 
+function visitorHashKey() {
+  return (
+    process.env.ANALYTICS_HASH_SECRET?.trim() ||
+    process.env.AUTH_SECRET?.trim() ||
+    "linknest-development-visitor-key"
+  );
+}
+
 export function hashVisitor(ip: string, userAgent: string | null | undefined) {
   const day = new Date().toISOString().slice(0, 10);
-  return createHash("sha256")
+  return createHmac("sha256", visitorHashKey())
     .update(`${ip}|${userAgent ?? ""}|${day}`)
     .digest("hex")
     .slice(0, 32);

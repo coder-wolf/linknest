@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, Card, CardBody, CardHeader } from "@/components/ui/card";
+import { effectivePlan } from "@/lib/plan-access";
 import { requireProfile } from "@/lib/session";
 import { DeleteAccountForm, EmailForm, PasswordForm, ProfileForm } from "./settings-forms";
 
@@ -8,7 +9,7 @@ export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const { user, profile } = await requireProfile();
-  const plan = user.subscription?.plan ?? "FREE";
+  const plan = effectivePlan(user.subscription);
 
   return (
     <div className="space-y-6">

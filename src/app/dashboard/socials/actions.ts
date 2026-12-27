@@ -3,7 +3,11 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { requireProfile } from "@/lib/session";
+import {
+  DEMO_READ_ONLY_MESSAGE,
+  isDemoAccount,
+  requireProfile,
+} from "@/lib/session";
 import { PLATFORMS, socialSchema } from "@/lib/validation";
 
 export type SocialFormState = {
@@ -40,7 +44,8 @@ export async function createSocialAction(
   _prev: SocialFormState,
   formData: FormData,
 ): Promise<SocialFormState> {
-  const { profile } = await requireProfile();
+  const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return { error: DEMO_READ_ONLY_MESSAGE };
   const parsed = socialInput.safeParse({
     platform: formData.get("platform"),
     url: formData.get("url"),
@@ -70,7 +75,8 @@ export async function updateSocialAction(
   _prev: SocialFormState,
   formData: FormData,
 ): Promise<SocialFormState> {
-  const { profile } = await requireProfile();
+  const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return { error: DEMO_READ_ONLY_MESSAGE };
   const parsed = updateInput.safeParse({
     socialId: formData.get("socialId"),
     platform: formData.get("platform"),
@@ -95,7 +101,8 @@ export async function updateSocialAction(
 }
 
 export async function deleteSocialAction(formData: FormData) {
-  const { profile } = await requireProfile();
+  const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return;
   const socialId = String(formData.get("socialId") ?? "");
   if (!socialId) return;
 
@@ -118,7 +125,8 @@ export async function deleteSocialAction(formData: FormData) {
 }
 
 export async function toggleSocialAction(formData: FormData) {
-  const { profile } = await requireProfile();
+  const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return;
   const socialId = String(formData.get("socialId") ?? "");
   if (!socialId) return;
 
@@ -138,7 +146,8 @@ export async function toggleSocialAction(formData: FormData) {
 }
 
 export async function reorderSocialsAction(orderedIds: string[]) {
-  const { profile } = await requireProfile();
+  const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return;
   const owned = await prisma.socialAccount.findMany({
     where: { profileId: profile.id },
     select: { id: true },

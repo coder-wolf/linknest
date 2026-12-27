@@ -10,7 +10,11 @@ import {
   isCheckoutConfigured,
 } from "@/lib/polar";
 import { prisma } from "@/lib/prisma";
-import { requireProfile } from "@/lib/session";
+import {
+  DEMO_READ_ONLY_MESSAGE,
+  isDemoAccount,
+  requireProfile,
+} from "@/lib/session";
 
 export type BillingState = {
   error?: string;
@@ -30,6 +34,7 @@ export async function checkoutAction(
   formData: FormData,
 ): Promise<BillingState> {
   const { user } = await requireProfile();
+  if (isDemoAccount(user)) return { error: DEMO_READ_ONLY_MESSAGE };
   const parsed = checkoutSchema.safeParse({ plan: formData.get("plan") });
   if (!parsed.success) return { error: "Choose a plan to continue." };
 
@@ -68,7 +73,7 @@ export async function cancelPlanAction(): Promise<CancelPlanState> {
   const { user } = await requireProfile();
   const subscription = user.subscription;
 
-  if (user.email === "demo@linknest.com") {
+  if (isDemoAccount(user)) {
     return {
       error:
         "The shared demo account keeps its Pro plan so everyone can explore the app. Sign up for your own account to test cancelling.",

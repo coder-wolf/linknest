@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { requireProfile } from "@/lib/session";
+import {
+  DEMO_READ_ONLY_MESSAGE,
+  isDemoAccount,
+  requireProfile,
+} from "@/lib/session";
 import { UploadError, removeAvatar as deleteAvatarBlob, uploadAvatar } from "@/lib/uploads";
 import { displayNameSchema } from "@/lib/validation";
 
@@ -14,7 +18,8 @@ export type IdentityState = {
 };
 
 export async function setPublishedAction(formData: FormData) {
-  const { profile } = await requireProfile();
+  const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return;
   const published = formData.get("published") === "true";
 
   await prisma.profile.update({
@@ -33,6 +38,7 @@ export async function updateIdentityAction(
   formData: FormData,
 ): Promise<IdentityState> {
   const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return { error: DEMO_READ_ONLY_MESSAGE };
   const parsed = identitySchema.safeParse({ displayName: formData.get("displayName") });
   if (!parsed.success) {
     const message = parsed.error.issues[0]?.message ?? "Enter a display name.";

@@ -2,8 +2,7 @@
 
 A link-in-bio SaaS: one customizable public page for every link you share.
 
-**Live demo:** https://linknest.online — log in with `demo@linknest.com` /
-`password123` (Pro plan, all features unlocked) and view the seeded profile at
+**Live site:** https://linknest.online — the seeded demo profile is at
 [/mima](https://linknest.online/mima).
 
 Built from the product requirements in [`PRD.md`](./PRD.md). This repository currently covers
@@ -50,7 +49,7 @@ createdb linknest
 
 # 2. Configure environment
 cp .env.example .env
-# edit DATABASE_URL, set AUTH_SECRET (openssl rand -base64 32)
+# edit DATABASE_URL, set AUTH_SECRET (openssl rand -base64 32) and DEMO_PASSWORD
 
 # 3. Push the schema and seed the demo account
 pnpm db:push
@@ -60,7 +59,8 @@ pnpm db:seed
 pnpm dev
 ```
 
-Demo login: `demo@linknest.com` / `password123` → public page at `/mima`.
+The seeded demo account is read-only in the app; set `DEMO_PASSWORD` locally to choose
+its password. Public page: `/mima`.
 
 ## Scripts
 

@@ -15,6 +15,7 @@ export function SignupForm() {
   return (
     <form action={formAction} className="space-y-4">
       {state.error ? <Alert tone="error">{state.error}</Alert> : null}
+      {state.message ? <Alert tone="info">{state.message}</Alert> : null}
 
       <div>
         <Label htmlFor="email">Email</Label>

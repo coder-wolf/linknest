@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Alert, Card } from "@/components/ui/card";
 import { appUrl, createCustomerPortalUrl, isCheckoutConfigured } from "@/lib/polar";
-import type { PlanKey } from "@/lib/plans";
+import { effectivePlan } from "@/lib/plan-access";
 import { requireProfile } from "@/lib/session";
 import { BillingPlans } from "./billing-plans";
 
@@ -17,7 +17,7 @@ export default async function BillingPage({
   const { checkout } = await searchParams;
   const { user } = await requireProfile();
   const subscription = user.subscription;
-  const current = (subscription?.plan ?? "FREE") as PlanKey;
+  const current = effectivePlan(subscription);
   const periodEnd = subscription?.currentPeriodEnd
     ? dateFormat.format(subscription.currentPeriodEnd)
     : null;

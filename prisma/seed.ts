@@ -14,8 +14,12 @@ function pick<T>(items: T[]) {
 }
 
 async function main() {
-  const email = "demo@linknest.com";
-  const password = "password123";
+  const email = process.env.DEMO_EMAIL?.trim().toLowerCase() || "demo@linknest.com";
+  const password = process.env.DEMO_PASSWORD ?? "";
+
+  if (password.length < 8) {
+    throw new Error("Set DEMO_PASSWORD (at least 8 characters) before seeding.");
+  }
 
   await prisma.user.deleteMany({ where: { email } });
 
@@ -188,8 +192,8 @@ async function main() {
     ),
   );
 
-  console.info(`Seeded demo account: ${email} / ${password}`);
-  console.info(`Public page: /mima`);
+  console.info(`Seeded read-only demo account: ${email}`);
+  console.info("Public page: /mima");
 }
 
 main()

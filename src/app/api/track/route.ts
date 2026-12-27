@@ -1,34 +1,40 @@
 import { NextRequest, NextResponse } from "next/server";
 import { trackView } from "@/lib/analytics";
 import { prisma } from "@/lib/prisma";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
-function clientIp(request: NextRequest) {
-  return (
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "local"
-  );
-}
-
-const seen = new Map<string, { count: number; resetAt: number }>();
+const MAX_BODY_BYTES = 4096;
 
 export async function POST(request: NextRequest) {
-  const body = await request.json().catch(() => null);
-  const profileId = typeof body?.profileId === "string" ? body.profileId : null;
+  const raw = await request.text();
+  if (raw.length > MAX_BODY_BYTES) {
+    return NextResponse.json({ error: "Request body too large" }, { status: 413 });
+  }
+
+  let body: { profileId?: unknown } | null = null;
+  try {
+    body = JSON.parse(raw) as { profileId?: unknown };
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  const profileId =
+    typeof body?.profileId === "string" &&
+    body.profileId.length > 0 &&
+    body.profileId.length <= 64
+      ? body.profileId
+      : null;
   if (!profileId) {
     return NextResponse.json({ error: "profileId is required" }, { status: 400 });
   }
 
-  const ip = clientIp(request);
-  const now = Date.now();
-  const bucket = seen.get(ip);
-  if (!bucket || bucket.resetAt <= now) {
-    seen.set(ip, { count: 1, resetAt: now + 60_000 });
-  } else {
-    bucket.count += 1;
-    if (bucket.count > 120) {
-      return new NextResponse(null, { status: 429 });
-    }
+  const ip = clientIp(request.headers);
+  const limiter = await rateLimit(`track:${ip}`, 120, 60_000);
+  if (!limiter.ok) {
+    return new NextResponse(null, {
+      status: 429,
+      headers: { "Retry-After": String(limiter.retryAfter) },
+    });
   }
 
   const profile = await prisma.profile.findUnique({
@@ -37,6 +43,11 @@ export async function POST(request: NextRequest) {
   });
   if (!profile || !profile.isPublished) {
     return new NextResponse(null, { status: 204 });
+  }
+
+  const profileLimiter = await rateLimit(`track-profile:${profile.id}`, 3000, 60_000);
+  if (!profileLimiter.ok) {
+    return new NextResponse(null, { status: 429 });
   }
 
   await trackView({

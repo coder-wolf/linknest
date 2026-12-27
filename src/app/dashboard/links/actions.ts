@@ -5,10 +5,15 @@ import { z } from "zod";
 import {
   FREE_LINK_LIMIT,
   canUseLinkIcons,
+  effectivePlan,
   linkLimitForPlan,
 } from "@/lib/plan-access";
 import { prisma } from "@/lib/prisma";
-import { requireProfile } from "@/lib/session";
+import {
+  DEMO_READ_ONLY_MESSAGE,
+  isDemoAccount,
+  requireProfile,
+} from "@/lib/session";
 import { httpUrlSchema, linkSchema } from "@/lib/validation";
 
 export type LinkFormState = {
@@ -39,6 +44,7 @@ export async function createLinkAction(
   formData: FormData,
 ): Promise<LinkFormState> {
   const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return { error: DEMO_READ_ONLY_MESSAGE };
   const parsed = linkSchema.safeParse({
     title: formData.get("title"),
     url: formData.get("url"),
@@ -46,7 +52,7 @@ export async function createLinkAction(
   });
   if (!parsed.success) return invalid(parsed.error);
 
-  const limit = linkLimitForPlan(user.subscription?.plan);
+  const limit = linkLimitForPlan(effectivePlan(user.subscription));
   const count = await prisma.link.count({ where: { profileId: profile.id } });
   if (count >= limit) {
     return {
@@ -84,6 +90,7 @@ export async function updateLinkAction(
   formData: FormData,
 ): Promise<LinkFormState> {
   const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return { error: DEMO_READ_ONLY_MESSAGE };
   const parsed = updateSchema.safeParse({
     linkId: formData.get("linkId"),
     title: formData.get("title"),
@@ -99,7 +106,7 @@ export async function updateLinkAction(
   });
   if (!link) return { error: "Link not found." };
 
-  const iconsAllowed = canUseLinkIcons(user.subscription?.plan);
+  const iconsAllowed = canUseLinkIcons(effectivePlan(user.subscription));
 
   await prisma.link.update({
     where: { id: link.id },
@@ -118,7 +125,8 @@ export async function updateLinkAction(
 }
 
 export async function deleteLinkAction(formData: FormData) {
-  const { profile } = await requireProfile();
+  const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return;
   const linkId = String(formData.get("linkId") ?? "");
   if (!linkId) return;
 
@@ -143,7 +151,8 @@ export async function deleteLinkAction(formData: FormData) {
 }
 
 export async function toggleLinkAction(formData: FormData) {
-  const { profile } = await requireProfile();
+  const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return;
   const linkId = String(formData.get("linkId") ?? "");
   if (!linkId) return;
 
@@ -165,7 +174,8 @@ export async function toggleLinkAction(formData: FormData) {
 }
 
 export async function reorderLinksAction(orderedIds: string[]) {
-  const { profile } = await requireProfile();
+  const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return;
   const owned = await prisma.link.findMany({
     where: { profileId: profile.id },
     select: { id: true },

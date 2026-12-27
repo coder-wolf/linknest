@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { isPaidPlan } from "@/lib/plan-access";
+import { effectivePlan } from "@/lib/plan-access";
 import { requireProfile } from "@/lib/session";
 import { parseTheme } from "@/lib/themes";
 import { AppearanceForm } from "./appearance-form";
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Appearance" };
 
 export default async function AppearancePage() {
   const { user, profile } = await requireProfile();
-  const plan = user.subscription?.plan ?? "FREE";
+  const plan = effectivePlan(user.subscription);
 
   const [links, socials, widgets] = await Promise.all([
     prisma.link.findMany({
@@ -33,7 +33,7 @@ export default async function AppearancePage() {
     }),
   ]);
 
-  const previewLinks = isPaidPlan(plan)
+  const previewLinks = plan === "PRO"
     ? links
     : links.map((link) => ({ ...link, iconUrl: null }));
 

@@ -1,16 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
 import { trackClick } from "@/lib/analytics";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ linkId: string }> },
 ) {
   const { linkId } = await params;
+  if (!linkId || linkId.length > 64) {
+    return NextResponse.redirect(new URL("/", request.url));
+  }
 
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "local";
+  const ip = clientIp(request.headers);
+  const limiter = await rateLimit(`click:${ip}`, 120, 60_000);
+  if (!limiter.ok) {
+    return new NextResponse("Too many requests", {
+      status: 429,
+      headers: { "Retry-After": String(limiter.retryAfter) },
+    });
+  }
+
+  const linkLimiter = await rateLimit(`click-link:${linkId}`, 3000, 60_000);
+  if (!linkLimiter.ok) {
+    return new NextResponse("Too many requests", {
+      status: 429,
+      headers: { "Retry-After": String(linkLimiter.retryAfter) },
+    });
+  }
 
   const url = await trackClick({
     linkId,

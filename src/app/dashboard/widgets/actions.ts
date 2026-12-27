@@ -3,7 +3,11 @@
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { requireProfile } from "@/lib/session";
+import {
+  DEMO_READ_ONLY_MESSAGE,
+  isDemoAccount,
+  requireProfile,
+} from "@/lib/session";
 import {
   DEFAULT_WIDGET_CONFIGS,
   isWidgetType,
@@ -11,7 +15,11 @@ import {
   widgetConfigSchemas,
   type WidgetType,
 } from "@/lib/widgets";
-import { FREE_WIDGET_LIMIT, widgetLimitForPlan } from "@/lib/plan-access";
+import {
+  FREE_WIDGET_LIMIT,
+  effectivePlan,
+  widgetLimitForPlan,
+} from "@/lib/plan-access";
 
 export type WidgetState = {
   error?: string;
@@ -47,10 +55,11 @@ export async function addWidgetAction(
   formData: FormData,
 ): Promise<WidgetState> {
   const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return { error: DEMO_READ_ONLY_MESSAGE };
   const type = text(formData, "type");
   if (!isWidgetType(type)) return { error: "Choose a widget type." };
 
-  const limit = widgetLimitForPlan(user.subscription?.plan);
+  const limit = widgetLimitForPlan(effectivePlan(user.subscription));
   const count = await prisma.widget.count({ where: { profileId: profile.id } });
   if (count >= limit) {
     return {
@@ -123,7 +132,8 @@ export async function updateWidgetAction(
   _prev: WidgetState,
   formData: FormData,
 ): Promise<WidgetState> {
-  const { profile } = await requireProfile();
+  const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return { error: DEMO_READ_ONLY_MESSAGE };
   const widgetId = text(formData, "widgetId");
   if (!widgetId) return { error: "Widget not found." };
 
@@ -150,7 +160,8 @@ export async function updateWidgetAction(
 }
 
 export async function deleteWidgetAction(formData: FormData) {
-  const { profile } = await requireProfile();
+  const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return;
   const widgetId = text(formData, "widgetId");
   if (!widgetId) return;
 
@@ -172,7 +183,8 @@ export async function deleteWidgetAction(formData: FormData) {
 }
 
 export async function toggleWidgetAction(formData: FormData) {
-  const { profile } = await requireProfile();
+  const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return;
   const widgetId = text(formData, "widgetId");
   if (!widgetId) return;
 
@@ -191,7 +203,8 @@ export async function toggleWidgetAction(formData: FormData) {
 }
 
 export async function reorderWidgetsAction(orderedIds: string[]) {
-  const { profile } = await requireProfile();
+  const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return;
   const owned = await prisma.widget.findMany({
     where: { profileId: profile.id },
     select: { id: true },
@@ -210,7 +223,8 @@ export async function reorderWidgetsAction(orderedIds: string[]) {
 }
 
 export async function createStarterWidgetsAction() {
-  const { profile } = await requireProfile();
+  const { user, profile } = await requireProfile();
+  if (isDemoAccount(user)) return;
   const count = await prisma.widget.count({ where: { profileId: profile.id } });
   if (count > 0) return;
 
