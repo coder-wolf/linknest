@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ExternalLink, Music, Play } from "lucide-react";
+import { AvatarImage } from "@/components/avatar-image";
 import { PlatformIcon, platformLabel } from "@/components/social-icons";
 import { resolveEmbed } from "@/lib/embeds";
 import {
@@ -305,8 +306,7 @@ function HeaderWidget({
             }}
           >
             {profile.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <AvatarImage
                 src={profile.avatarUrl}
                 alt={profile.displayName}
                 className="size-full object-cover"
